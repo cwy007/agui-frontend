@@ -1,6 +1,6 @@
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { MessagePart } from "./components/ToolPanels";
 import "./App.css";
 
@@ -22,10 +22,18 @@ export default function App() {
     transport,
   });
   const [input, setInput] = useState("");
+  const messagesRef = useRef<HTMLDivElement | null>(null);
 
   const busy = status === "submitted" || status === "streaming";
   const canSend = status === "ready" && input.trim().length > 0;
   const lastAssistant = messages.filter((m) => m.role === "assistant").at(-1);
+
+  useEffect(() => {
+    const messagesElement = messagesRef.current;
+    if (!messagesElement) return;
+
+    messagesElement.scrollTop = messagesElement.scrollHeight;
+  }, [messages, status]);
 
   return (
     <div className="chat-app">
@@ -41,7 +49,7 @@ export default function App() {
         )}
       </header>
 
-      <div className="chat-messages" role="log" aria-live="polite">
+      <div className="chat-messages" role="log" aria-live="polite" ref={messagesRef}>
         {messages.length === 0 && <p className="chat-empty">输入问题开始对话</p>}
         {messages.map((message) => {
           const textPartIndices = message.parts
